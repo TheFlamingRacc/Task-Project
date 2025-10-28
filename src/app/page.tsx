@@ -1,66 +1,66 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
 
-export default function Home() {
+import { useEffect, useMemo, useState } from "react";
+import { Box } from "@mui/material";
+import SearchBar from "./components/SearchBar";
+import UserMap from "./components/UserMap";
+import useDebounce from "./hooks/useDebounce";
+
+export type User = {
+  id: number;
+  name: string;
+  lat: number;
+  lon: number;
+  interests: string[];
+};
+
+export default function Page() {
+  const [users, setUsers] = useState<User[]>([]);
+  const [filter, setFilter] = useState("");
+  const [inputValue, setInputValue] = useState("");
+
+  // затримка перед фільтрацією для оптимізації
+  const debouncedValue = useDebounce(inputValue, 400);
+  useEffect(() => setFilter(debouncedValue), [debouncedValue]);
+
+  // запит на користувачів
+  useEffect(() => {
+    fetch("/users.json")
+      .then((res) => res.json())
+      .then(setUsers)
+      .catch(console.error);
+  }, []);
+
+  // логіка фільтрації користувачів з оптимізацією через useMemo()
+  const filteredUsers = useMemo(() => {
+    if (!filter) return users;
+    const filterValue = filter.toLowerCase();
+    return users.filter((user) =>
+      user.interests.some((interest) =>
+        interest.toLowerCase().includes(filterValue)
+      )
+    );
+  }, [filter, users]);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <Box
+      display="flex"
+      flexDirection="column"
+      height="100vh"
+      position="relative"
+      p="min(4vw, 8vh)"
+    >
+      <Box
+        position="absolute"
+        mt="2vw"
+        zIndex={100}
+        sx={{ left: "50%", transform: "translateX(-50%)" }}
+      >
+        <SearchBar value={inputValue} onChange={setInputValue} />
+      </Box>
+      <Box flex={1} zIndex={1}>
+        <UserMap users={filteredUsers} />
+      </Box>
+    </Box>
   );
 }
