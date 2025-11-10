@@ -1,29 +1,32 @@
-import { TextField, InputAdornment } from "@mui/material";
+import { TextField, InputAdornment, Autocomplete } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 
 type SearchBarProps = {
   value: string;
   onChange: (val: string) => void;
+  options: string[];
 };
 
-export default function SearchBar({ value, onChange }: SearchBarProps) {
+export default function SearchBar({
+  value,
+  onChange,
+  options,
+}: SearchBarProps) {
   return (
-    <TextField
+    <Autocomplete
+      freeSolo
       fullWidth
+      options={options}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
-      label="Введіть інтерес..."
-      variant="filled"
-      slotProps={{
-        input: {
-          startAdornment: (
-            <InputAdornment position="start">
-              <SearchIcon sx={{ color: "white" }} />
-            </InputAdornment>
-          ),
-        },
-      }}
-      sx={{ bgcolor: "rgba(0,0,0,0.3)", borderRadius: 2 }}
+      onInputChange={(_, newValue) => onChange(newValue)}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          label="Введіть інтерес..."
+          variant="filled"
+          sx={{ bgcolor: "rgba(0,0,0,0.8)", borderRadius: 2 }}
+        />
+      )}
     />
   );
 }

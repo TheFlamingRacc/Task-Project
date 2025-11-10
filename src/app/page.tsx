@@ -18,6 +18,7 @@ export default function Page() {
   const [users, setUsers] = useState<User[]>([]);
   const [filter, setFilter] = useState("");
   const [inputValue, setInputValue] = useState("");
+  const [interests, setInterests] = useState<string[]>([]);
 
   // затримка перед фільтрацією для оптимізації
   const debouncedValue = useDebounce(inputValue, 400);
@@ -27,7 +28,18 @@ export default function Page() {
   useEffect(() => {
     fetch("/users.json")
       .then((res) => res.json())
-      .then(setUsers)
+      .then((data) => {
+        setUsers(data);
+        //це лише варіант як можна отримати масив інтересів пройшовшись по кожному юзеру, але на мою думку це погане рішення. Логічно буде отримувати масив через запит, адже цей масив точно має зберігатись на сервері
+        const interests = data.reduce((acc: string[], user: User) => {
+          user.interests.forEach((interest: string) => {
+            if (!acc.includes(interest)) acc.push(interest);
+          });
+          return acc;
+        }, []);
+
+        setInterests(interests);
+      })
       .catch(console.error);
   }, []);
 
@@ -52,11 +64,16 @@ export default function Page() {
     >
       <Box
         position="absolute"
+        width={"clamp(200px, 70vw, 500px)"}
         mt="2vw"
         zIndex={100}
         sx={{ left: "50%", transform: "translateX(-50%)" }}
       >
-        <SearchBar value={inputValue} onChange={setInputValue} />
+        <SearchBar
+          value={inputValue}
+          onChange={setInputValue}
+          options={interests}
+        />
       </Box>
       <Box flex={1} zIndex={1}>
         <UserMap users={filteredUsers} />
